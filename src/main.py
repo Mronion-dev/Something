@@ -1,6 +1,6 @@
 import discord
-from discord.ext import commands
 from discord import app_commands
+from discord.ext import commands, tasks
 
 import mention
 import response
@@ -12,6 +12,8 @@ import json
 import urllib.request
 
 import secrets
+
+import VexaAPI
 
 KILL_KEY = secrets.token_urlsafe(32)
 
@@ -58,12 +60,38 @@ async def debug(interaction: discord.Interaction, text: str):
     print(f"\n[DEBUG] {interaction.user} ({interaction.user.id}): {text}", flush=True)
     await interaction.response.send_message("Printed to terminal.", ephemeral=True)
 
+@bot.tree.command(name="status", description="Check status of vexagon smp server")
+async def debug(interaction: discord.Interaction):
+    print(f"\n[DEBUG] {interaction.user} ({interaction.user.id}) status", flush=True)
+
+    error = True
+    while error:
+        try:
+            status = VexaAPI.check()
+            await interaction.response.send_message(status)
+            error = False
+        except:
+            pass
+
+@bot.tree.command(name="notify_you", description="Add or remove the role that notifies you about the server")
+async def notify_you(interaction: discord.Interaction):
+    roleused = interaction.guild.get_role(1527816106738192546)
+
+    print(f"\n[ROLE] {interaction.user} gets the _insert role name here_ role")
+    member = interaction.user
+    if roleused in member.roles:
+        await member.remove_roles(roleused)
+        await interaction.response.send_message(f"Removed Role from {interaction.user}", ephemeral=True)
+    else:
+        await member.add_roles(roleused)
+        await interaction.response.send_message(f"Added Role to {interaction.user}", ephemeral=True)
+
 @bot.tree.command(name="kill", description="KILL :D")
 @app_commands.describe(key="secret key to kill", reason="The reason why it is being shutdown")
 async def kill(interaction: discord.Interaction, key: str, reason: str):
     print(f"\n[DEBUG] {interaction.user} ({interaction.user.id}): recieved secret key {key}", flush=True)
     if key == str(KILL_KEY):
-        await interaction.response.send_message(f"Shutting Down, requested by {interaction.user}: ")
+        await interaction.response.send_message(f"Shutting Down, requested by {interaction.user}: {reason} ")
         await bot.close()
     else:
         await interaction.response.send_message("Wrong Key")
@@ -147,10 +175,26 @@ async def react(interaction:discord.Interaction,channel: discord.TextChannel, me
         await interaction.response.send_message("Success", ephemeral=True)
     except:
         await interaction.response.send_message("Fail", ephemeral=True)
-        
 
-    
-    
+previous_status 
+
+@tasks.loop(seconds=60)
+async def VexaCheck():
+    VexaChannel = bot.get_channel(1526711423412211802)
+    error = True
+    while error:
+        try:
+            status = VexaAPI.check()
+            await VexaChannel.send(status)
+            error = False
+        except:
+            pass
+
+@my_background_task.before_loop
+async def before_task():
+    await bot.wait_until_ready()
+
+my_background_task.start()
 
 #Make sure the bot started
 @bot.event
@@ -166,8 +210,6 @@ jades_server_id=1340360658633490453
 async def on_message(message):
     if message.author == bot.user or message.author.id in ignorelist:
         return
-    if message.server.id == jades_server_id:
-        evilstuff()
     respondwith = response.check_response(message.content.lower())
     if respondwith == None:
         await bot.process_commands(message)
@@ -179,12 +221,5 @@ async def on_message(message):
     
     # Process other events
     await bot.process_commands(message)
-
-#EVILLLLL STUFF TO DO TO JADE
-def evilstuff():
-    #do so many evil stuff it is evil
-    print("im doing evil stuff to your server muahahaaha")
-    for i in range(0,5,1):
-        print("evil is me")
 
 bot.run(token)
