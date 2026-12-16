@@ -15,7 +15,7 @@ def check():
             version = status.version.name
 
             if "sleeping" in version.lower():
-                return "[OFFLINE] Server is sleeping"
+                return "Server is sleeping"
 
             else:
                 return f"Server is online, {status.players.online}/{status.players.max}"
@@ -23,7 +23,10 @@ def check():
         except Exception:
             print("[UNREACHABLE] User Requested server status, No response")
 
+previous_status = None
+
 def periodic_check():
+    global previous_status
     for i in range(5):
         try:
             server = JavaServer.lookup(SERVER_IP)
@@ -39,7 +42,6 @@ def periodic_check():
             break
         except Exception:
             print("[UNREACHABLE] System Requested server status, No response")
-    if status.version.name != previous_status:
-        
-
-print(check())
+    if JavaServer.lookup(SERVER_IP).status.version.name != previous_status: 
+        print(check())
+    previous_status = status.version.name

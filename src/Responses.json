@@ -62,13 +62,15 @@
         "say%!": "%!",
         "mention%!": "mention(%!)",
         "im": "get_greetings() %!",
-        "i'm": "get_greetings() %!"
+        "i'm": "get_greetings() %!",
+        ":3": ":3"
     },
     "Chelper": {
         "mention": "mention",
         "im": "get_greetings",
         "i'm": "get_greetings",
-        "say": ""
+        "say": "",
+        ":3": ""
 
     }
 

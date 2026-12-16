@@ -176,31 +176,36 @@ async def react(interaction:discord.Interaction,channel: discord.TextChannel, me
     except:
         await interaction.response.send_message("Fail", ephemeral=True)
 
-previous_status 
+previous_status = None
 
 @tasks.loop(seconds=60)
 async def VexaCheck():
-    VexaChannel = bot.get_channel(1526711423412211802)
+    global previous_status
+    VexaChannel = bot.get_channel(1582830994908643390)
     error = True
     while error:
         try:
             status = VexaAPI.check()
-            await VexaChannel.send(status)
+            if status != previous_status:
+                await VexaChannel.send(status)
+            previous_status = status
             error = False
         except:
             pass
+    
 
-@my_background_task.before_loop
+@VexaCheck.before_loop
 async def before_task():
     await bot.wait_until_ready()
 
-my_background_task.start()
 
 #Make sure the bot started
 @bot.event
 async def on_ready():
     print(f'Logged in as {bot.user}')
     await bot.tree.sync()
+
+    VexaCheck.start()
 
 #List of Users/Bots to ignore
 ignorelist=[1560314029300256798]
