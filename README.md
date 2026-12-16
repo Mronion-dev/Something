@@ -17,9 +17,17 @@ cd something
 
 Install dependencies:
 
-```bash
-pip install -r requirements.txt
+Windows:
+```ps
+powershell -ExecutionPolicy Bypass -File script\Depend.Win.ps1
 ```
+
+Unix (Linux/Mac):
+```bash
+bash ./scripts/Depend.Unix.sh
+```
+
+After that you can simply open scripts/run.sh or run.ps1 to start your bot
 
 ## Starting the bot
 
