@@ -3,3 +3,4 @@
 /scripts/*
 token.txt
 /.venv
+/venv
