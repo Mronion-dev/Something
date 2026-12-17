@@ -9,7 +9,6 @@ import time
 import random as Rand
 
 import json
-import urllib.request
 
 import secrets
 
@@ -23,14 +22,10 @@ import argparse
 
 parser = argparse.ArgumentParser(description="Something idk")
 parser.add_argument("--token", required=True, help="Your Discord bot token")
-parser.add_argument("--vm", required=False, help="Your Discord bot token", default=False)
 args = parser.parse_args()
 token = args.token
-VM = args.vm
 
 response.main()
-
-#from openai import OpenAI
 
 import re
 import ast
@@ -95,24 +90,6 @@ async def kill(interaction: discord.Interaction, key: str, reason: str):
         await bot.close()
     else:
         await interaction.response.send_message("Wrong Key")
-
-if VM:   
-    @bot.tree.command(name="terminal", description="Run commands on my machine (including sudo commands, uses fedora 44 with kde plasma).")
-    @app_commands.describe(text="Command to run")
-    async def debug(interaction: discord.Interaction, text: str):
-        print(f"\n[DEBUG] {interaction.user} ({interaction.user.id}): {text}", flush=True)
-        if 'poweroff' in text:
-            await interaction.response.send_message("fuh naw, i dont want to restart my pc everytime because of your asses", ephemeral=True)
-            return
-        try:
-            stdin, stdout, stderr = ssh.exec_command(text)  
-        except:
-            await interaction.response.send_message("There was an error sending the command", ephemeral=True)
-            return
-
-        await interaction.response.send_message("Command sent!", ephemeral=True)
-
-        await interaction.response.send_message(stdout.read().decode(), ephemeral=True)
 
 @bot.tree.command(name="message", description="Send a message to someone in a specific channel (NOT A DM)")
 @app_commands.describe(user="user", channel="channel", message="message")
@@ -197,7 +174,6 @@ async def VexaCheck():
 @VexaCheck.before_loop
 async def before_task():
     await bot.wait_until_ready()
-
 
 #Make sure the bot started
 @bot.event
