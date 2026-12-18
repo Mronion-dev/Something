@@ -46,6 +46,13 @@ exec "\$PYTHON" "\$SCRIPT_DIR/src/main.py" --token "$TOKEN"
 
 EOF
 
+cat <<EOF > "$SCRIPT_DIR/scripts/rund.sh"
+#!/usr/bin/env bash
+
+exec "\$PYTHON" "\$SCRIPT_DIR/src/main.py" --token "$TOKEN" --debug
+
+EOF
+
 chmod +x "$SCRIPT_DIR/scripts/run.sh"
 
 echo "Done!"

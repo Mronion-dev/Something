@@ -22,7 +22,11 @@ IGNORED_USERS = {1560314029300256798}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--token", required=True, help="Your Discord bot token")
+parser.add_argument("--debug", required=False, help="Switch channel usage to testing facilities", )
 token = parser.parse_args().token
+
+if parser.parse_args().debug:
+    VEXA_CHANNEL_ID = 1562531438472077373
 
 response.main()
 
@@ -64,6 +68,12 @@ async def vexaalive(retries: int = 3):
 
 
 # pooblic comnads
+@bot.tree.command(name="debug", description="Print text to the bot's terminal")
+@app_commands.describe(text="Text to print")
+async def debug(interaction: discord.Interaction, text: str):
+    log(interaction, text)
+    await interaction.response.send_message("Printed to terminal.", ephemeral=True)
+
 @bot.tree.command(name="status", description="Check status of vexagon smp server")
 async def status(interaction: discord.Interaction):
     log(interaction, "status")
@@ -151,8 +161,11 @@ async def vexa_check():
     if result is None or result == previous_status:
         return
     channel = bot.get_channel(VEXA_CHANNEL_ID)
-    if channel:
-        await channel.send(result)
+    if channel and result[0].lower != "s":
+        return
+        await channel.send(result[0])
+        if result[1] != 0:
+            await channel.send("<@&1527816106738192546> Players online! ")
     previous_status = result
 
 @vexa_check.before_loop

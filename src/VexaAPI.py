@@ -18,10 +18,11 @@ def check():
                 return "Server is sleeping"
 
             else:
-                return f"Server is online, {status.players.online}/{status.players.max}"
+                return [f"Server is online, {status.players.online}/{status.players.max}",  status.players.online]
             break
-        except Exception:
+        except Exception as e:
             print("[UNREACHABLE] User Requested server status, No response")
+            print(e)
 
 previous_status = None
 
